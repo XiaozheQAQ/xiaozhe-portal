@@ -84,6 +84,18 @@ export const labProjects: readonly LabProject[] = [
     icon: 'ri-smartphone-line'
   },
   {
+    url: 'https://github.com/XiaozheQAQ/Limbus-Patcher',
+    linkType: 'repository',
+    status: 'maintenance',
+    title: 'Limbus Patcher',
+    description: {
+      'zh-CN': '《边狱公司》安卓端一键汉化工具：基于 Shizuku 完成游戏资源覆盖，支持自动监听注入、悬浮球手动兜底和桌面快捷方式。',
+      en: 'A one-tap Android localization patcher for Limbus Company: uses Shizuku to replace game resources, with automatic watch-and-inject, an overlay fallback, and a home-screen shortcut.'
+    },
+    tags: ['Kotlin', 'Jetpack Compose', 'Shizuku'],
+    icon: 'ri-android-line'
+  },
+  {
     url: 'https://github.com/XiaozheQAQ/Learning-and-construct-platforms',
     linkType: 'repository',
     status: 'development',
