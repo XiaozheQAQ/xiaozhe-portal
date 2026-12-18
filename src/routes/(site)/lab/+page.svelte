@@ -2,11 +2,15 @@
   import Seo from '#lib/components/common/Seo.svelte';
   import LabItem from '#lib/features/lab/LabItem.svelte';
   import { labProjects } from '#lib/features/lab/projects';
+  import { breadcrumbJsonLd, collectionPageJsonLd } from '#lib/seo/meta';
   import { translate, useI18n } from '#lib/i18n';
 
   const { locale } = useI18n();
   const title = $derived(translate($locale, 'page.lab'));
   const description = $derived(translate($locale, 'page.labDescription'));
+  const projectKeywords = $derived(
+    [...new Set(labProjects.flatMap((project) => [project.title, ...project.tags]))].slice(0, 24)
+  );
   const groups = [
     { status: 'maintenance', anchor: 'done', icon: 'ri-checkbox-circle-line' },
     { status: 'development', anchor: 'researching', icon: 'ri-hammer-line' }
@@ -17,6 +21,20 @@
   title={`${title} — Xiaozhe`}
   description={description}
   path="/lab"
+  keywords={projectKeywords}
+  language="zh-CN"
+  jsonLd={[
+    collectionPageJsonLd({
+      name: title,
+      description: description,
+      path: '/lab',
+      items: labProjects.map((project) => ({ name: project.title, url: project.url }))
+    }),
+    breadcrumbJsonLd([
+      { name: 'Xiaozhe', path: '/' },
+      { name: title, path: '/lab' }
+    ])
+  ]}
 />
 
 <div class="lab-showcase">

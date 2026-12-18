@@ -12,6 +12,7 @@ import {
   type ImageSize
 } from './image-dimensions';
 import { countReadingStatsFromText, extractMarkdownText } from './reading-stats';
+import { deriveDescription } from '../seo/content';
 
 export type ContentKind = 'blog' | 'projects' | 'lab';
 
@@ -240,7 +241,13 @@ export function getCollection(kind: ContentKind) {
   return Object.entries(loadFiles(kind))
     .map(([path, raw]) => {
       const item = parseFile(path, raw);
-      return { ...item, data: validate(kind, item.data) };
+      const data = validate(kind, item.data) as Record<string, unknown>;
+      // Auto SEO: a post without a hand-written description still gets a usable
+      // meta description derived from its own visible text.
+      if (!String(data.description ?? '').trim()) {
+        data.description = deriveDescription(item.searchText);
+      }
+      return { ...item, data };
     })
     .sort((a, b) => {
       const ad = String((a.data as Record<string, unknown>).date ?? (a.data as Record<string, unknown>).updated ?? '');

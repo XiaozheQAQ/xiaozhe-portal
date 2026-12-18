@@ -1,6 +1,7 @@
 <script lang="ts">
   import Seo from '#lib/components/common/Seo.svelte';
-  import { breadcrumbJsonLd, techArticleJsonLd } from '#lib/seo/meta';
+  import { breadcrumbJsonLd, projectJsonLd, techArticleJsonLd } from '#lib/seo/meta';
+  import { collectKeywords, pickSeoDescription, pickSeoTitle, readingTimeIso } from '#lib/seo/content';
   import { useI18n } from '#lib/i18n';
   import MarkdownContent from '#lib/components/content/MarkdownContent.svelte';
   let { data } = $props();
@@ -9,23 +10,55 @@
     researching: 'lab.researching',
     done: 'lab.done'
   };
+
+  const isProject = $derived(
+    data.lab.data.kind === 'project' || Boolean(data.lab.data.github || data.lab.data.demo)
+  );
+  const keywords = $derived(
+    collectKeywords({
+      title: data.lab.data.title,
+      description: data.lab.data.description,
+      tags: data.lab.data.tags,
+      keywords: data.lab.data.keywords
+    })
+  );
+  const seoTitle = $derived(pickSeoTitle(data.lab.data));
+  const seoDescription = $derived(pickSeoDescription(data.lab.data, data.lab.searchText ?? ''));
 </script>
 
 <Seo
-  title={`${data.lab.data.title} — ${i18n.t('page.lab')} — Xiaozhe`}
-  description={data.lab.data.description}
+  title={`${seoTitle} — ${i18n.t('page.lab')} — Xiaozhe`}
+  description={seoDescription}
   path={`/lab/${data.lab.slug}`}
   type="article"
   published={data.lab.data.date}
-  tags={data.lab.data.tags}
+  modified={data.lab.data.updated}
+  tags={keywords}
+  keywords={keywords}
+  language="zh-CN"
   jsonLd={[
-    techArticleJsonLd({
-      title: data.lab.data.title,
-      description: data.lab.data.description,
-      path: `/lab/${data.lab.slug}`,
-      published: data.lab.data.date,
-      tags: data.lab.data.tags
-    }),
+    isProject
+      ? projectJsonLd({
+          title: seoTitle,
+          description: seoDescription,
+          path: `/lab/${data.lab.slug}`,
+          github: data.lab.data.github,
+          demo: data.lab.data.demo,
+          tech: data.lab.data.tags,
+          published: data.lab.data.date,
+          modified: data.lab.data.updated
+        })
+      : techArticleJsonLd({
+          title: seoTitle,
+          description: seoDescription,
+          path: `/lab/${data.lab.slug}`,
+          published: data.lab.data.date,
+          modified: data.lab.data.updated,
+          tags: keywords,
+          wordCount: data.lab.wordCount,
+          timeRequired: readingTimeIso(data.lab.readingTime),
+          language: 'zh-CN'
+        }),
     breadcrumbJsonLd([
       { name: 'Xiaozhe', path: '/' },
       { name: i18n.t('page.lab'), path: '/lab' },

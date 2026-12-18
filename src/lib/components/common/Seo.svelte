@@ -19,6 +19,9 @@
     published?: string;
     modified?: string;
     tags?: string[];
+    keywords?: string[];
+    category?: string;
+    language?: string;
     noindex?: boolean;
     jsonLd?: (JsonLd | undefined | null | false)[];
   };
@@ -32,6 +35,9 @@
     published,
     modified,
     tags = [],
+    keywords = [],
+    category,
+    language,
     noindex = false,
     jsonLd = []
   }: Props = $props();
@@ -54,6 +60,10 @@
   <title>{title}</title>
   <meta name="description" content={description} />
   <meta name="language" content={$i18n} />
+  <meta name="author" content={SITE_NAME} />
+  {#if keywords.length}
+    <meta name="keywords" content={keywords.join(', ')} />
+  {/if}
   {#if noindex}
     <meta name="robots" content="noindex, follow" />
   {:else}
@@ -72,8 +82,14 @@
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={ogImage} />
+  <meta name="twitter:image:alt" content={title} />
   {#if published}<meta property="article:published_time" content={published} />{/if}
   {#if modified}<meta property="article:modified_time" content={modified} />{/if}
+  {#if category}<meta property="article:section" content={category} />{/if}
+  {#if language}
+    <link rel="alternate" hreflang={language} href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
+  {/if}
   {#each tags as tag}<meta property="article:tag" content={tag} />{/each}
   {@html structuredData}
 </svelte:head>

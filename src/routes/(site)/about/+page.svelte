@@ -1,6 +1,7 @@
 <script lang="ts">
   import Seo from '#lib/components/common/Seo.svelte';
   import { useI18n } from '#lib/i18n';
+  import { breadcrumbJsonLd, profilePageJsonLd } from '#lib/seo/meta';
   import ProgressiveImage from '#lib/components/common/ProgressiveImage.svelte';
   const i18n = useI18n();
 
@@ -76,6 +77,15 @@
   title={`${i18n.t('page.about')} — Xiaozhe`}
   description={i18n.t('page.aboutDescription')}
   path="/about"
+  keywords={['Xiaozhe', 'Xiaozhe Nice', '个人主页', 'Web', 'AI', 'Systems', 'Linux', 'Minecraft']}
+  language="zh-CN"
+  jsonLd={[
+    profilePageJsonLd({ path: '/about', description: i18n.t('page.aboutDescription') }),
+    breadcrumbJsonLd([
+      { name: 'Xiaozhe', path: '/' },
+      { name: i18n.t('page.about'), path: '/about' }
+    ])
+  ]}
 />
 
 <div class="about-page">

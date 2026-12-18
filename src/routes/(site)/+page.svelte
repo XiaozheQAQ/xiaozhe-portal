@@ -24,6 +24,8 @@
   title={`${i18n.t('hero.title')} — Xiaozhe`}
   description={i18n.t('page.homeDescription')}
   path="/"
+  keywords={['Xiaozhe', 'Xiaozhe Nice', '个人门户', 'Web', 'AI', 'Systems', 'Minecraft', 'SvelteKit']}
+  language="zh-CN"
   jsonLd={[websiteJsonLd(i18n.t('page.homeDescription')), personJsonLd()]}
 />
 

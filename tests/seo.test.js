@@ -28,8 +28,16 @@ import {
   blogJsonLd,
   blogPostingJsonLd,
   techArticleJsonLd,
+  projectJsonLd,
+  collectionPageJsonLd,
+  profilePageJsonLd,
   breadcrumbJsonLd
 } from '../src/lib/seo/meta.ts';
+import {
+  deriveDescription,
+  collectKeywords,
+  readingTimeIso
+} from '../src/lib/seo/content.ts';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -248,7 +256,7 @@ test('robots and the sitemap agree with the routes that exist', () => {
   const robots = read('src/routes/robots.txt/+server.ts');
   assert.match(robots, /Allow: \//);
   assert.match(robots, /Disallow: \/api\//, 'crawlers have no business in the API');
-  assert.match(robots, /Sitemap: \$\{url\.origin\}\/sitemap\.xml/);
+  assert.match(robots, /Sitemap: \$\{SITE_ORIGIN\}\/sitemap\.xml/, 'robots points at the canonical sitemap origin');
 
   const sitemap = read('src/routes/sitemap.xml/+server.ts');
   for (const route of ["'/',", "{ path: '/blog' }", "{ path: '/lab' }", "{ path: '/status' }", "{ path: '/about' }"]) {
@@ -312,4 +320,60 @@ test('nothing the site ships from static/ is invisible to git', () => {
   assert.ok(files.length >= 10, 'the scan should find the static assets, found ' + files.length);
   const ignored = files.filter((file) => !parked.has(file) && isIgnored(file));
   assert.deepEqual(ignored, [], 'these assets build locally but would be missing on the host');
+});
+
+test('projects, lists and the profile page carry their own structured data', () => {
+  const project = projectJsonLd({
+    title: 'FastMusic',
+    description: 'Desktop music app',
+    path: '/lab/fastmusic',
+    github: 'https://github.com/XiaozheQAQ/fastmusic',
+    demo: 'https://demo.example/',
+    tech: ['Electron', 'React'],
+    published: '2026-01-01'
+  });
+  assert.equal(project['@type'], 'SoftwareSourceCode');
+  assert.equal(project.codeRepository, 'https://github.com/XiaozheQAQ/fastmusic');
+  assert.equal(project.url, 'https://demo.example/');
+  assert.equal(project.programmingLanguage, 'Electron, React');
+  assert.equal(project.datePublished, '2026-01-01');
+
+  const list = collectionPageJsonLd({
+    name: 'Blog',
+    description: 'Notes',
+    path: '/blog',
+    items: [
+      { name: 'A', url: '/blog/a' },
+      { name: 'B', url: '/blog/b' }
+    ]
+  });
+  assert.equal(list['@type'], 'CollectionPage');
+  assert.equal(list.mainEntity['@type'], 'ItemList');
+  assert.equal(list.mainEntity.numberOfItems, 2);
+  assert.equal(list.mainEntity.itemListElement[1].url, SITE_ORIGIN + '/blog/b');
+
+  const profile = profilePageJsonLd({ path: '/about', description: 'About' });
+  assert.equal(profile['@type'], 'ProfilePage');
+  assert.equal(profile.mainEntity['@type'], 'Person');
+  assert.ok(profile.mainEntity.sameAs.some((url) => url.includes('github.com/XiaozheQAQ')));
+});
+
+test('auto SEO helpers derive descriptions and keywords safely', () => {
+  assert.equal(deriveDescription('  第一句。\n第二句  '), '第一句。 第二句');
+  const long = '这是一段很长的正文。'.repeat(20);
+  const cut = deriveDescription(long, 40);
+  assert.ok(cut.length <= 42, 'derived description is capped');
+  assert.ok(cut.endsWith('。'), 'cuts on a sentence boundary');
+  assert.equal(deriveDescription(''), '');
+  assert.deepEqual(
+    collectKeywords({ keywords: ['Steam', 'Security'], tags: ['security', 'Windows'], category: 'Security' }),
+    ['Steam', 'Security', 'Windows']
+  );
+  assert.equal(readingTimeIso(3.2), 'PT3M');
+});
+
+test('sitemap advertises lab and project detail pages too', () => {
+  const sitemap = read('src/routes/sitemap.xml/+server.ts');
+  assert.match(sitemap, /getLabEntries/);
+  assert.match(sitemap, /path: `\/lab\/\$\{item\.slug\}`/);
 });

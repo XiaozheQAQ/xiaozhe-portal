@@ -1,6 +1,7 @@
 <script lang="ts">
   import Seo from '#lib/components/common/Seo.svelte';
   import { blogPostingJsonLd, breadcrumbJsonLd } from '#lib/seo/meta';
+  import { collectKeywords, pickSeoDescription, pickSeoTitle, readingTimeIso } from '#lib/seo/content';
   import { useI18n } from '#lib/i18n';
   import MarkdownContent from '#lib/components/content/MarkdownContent.svelte';
   import ProgressiveImage from '#lib/components/common/ProgressiveImage.svelte';
@@ -13,6 +14,18 @@
   const i18n = useI18n();
   const locale = i18n.locale;
   let activeHeading = $state('');
+
+  const keywords = $derived(
+    collectKeywords({
+      title: data.post.data.title,
+      description: data.post.data.description,
+      tags: data.post.data.tags,
+      category: data.post.data.category,
+      keywords: data.post.data.keywords
+    })
+  );
+  const seoTitle = $derived(pickSeoTitle(data.post.data));
+  const seoDescription = $derived(pickSeoDescription(data.post.data, data.post.searchText ?? ''));
 
   onMount(() => {
     const headings = [...document.querySelectorAll<HTMLElement>('.prose h1[id], .prose h2[id], .prose h3[id]')];
@@ -27,23 +40,30 @@
 </script>
 
 <Seo
-  title={`${data.post.data.title} — Xiaozhe`}
-  description={data.post.data.description}
+  title={`${seoTitle} — Xiaozhe`}
+  description={seoDescription}
   path={`/blog/${data.post.slug}`}
   type="article"
   image={data.post.data.cover}
   published={data.post.data.date}
   modified={data.post.data.updated}
-  tags={data.post.data.tags}
+  tags={keywords}
+  keywords={keywords}
+  category={data.post.data.category}
+  language={data.post.data.language}
   jsonLd={[
     blogPostingJsonLd({
-      title: data.post.data.title,
-      description: data.post.data.description,
+      title: seoTitle,
+      description: seoDescription,
       path: `/blog/${data.post.slug}`,
       image: data.post.data.cover,
       published: data.post.data.date,
       modified: data.post.data.updated,
-      tags: data.post.data.tags
+      tags: keywords,
+      category: data.post.data.category,
+      wordCount: data.post.wordCount,
+      timeRequired: readingTimeIso(data.post.readingTime),
+      language: data.post.data.language
     }),
     breadcrumbJsonLd([
       { name: 'Xiaozhe', path: '/' },

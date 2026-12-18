@@ -1,6 +1,6 @@
 <script lang="ts">
   import Seo from '#lib/components/common/Seo.svelte';
-  import { blogJsonLd } from '#lib/seo/meta';
+  import { blogJsonLd, breadcrumbJsonLd, collectionPageJsonLd } from '#lib/seo/meta';
   import PostItem from '#lib/features/blog/PostItem.svelte';
   import { useI18n } from '#lib/i18n';
   import SearchBox from '#lib/components/common/SearchBox.svelte';
@@ -9,6 +9,12 @@
   const locale = i18n.locale;
 
   let query = $state('');
+
+  const listKeywords = $derived(
+    [...new Set(data.posts.flatMap((post) => [...post.data.tags, post.data.category ?? '']))]
+      .filter(Boolean)
+      .slice(0, 20)
+  );
 
   // Filters the article list in place over title, summary, tags and the plain
   // text of the body. The site-wide /search page keeps its own cross-content
@@ -35,7 +41,21 @@
   title={`${i18n.t('page.blog')} — Xiaozhe`}
   description={i18n.t('page.blogDescription')}
   path="/blog"
-  jsonLd={[blogJsonLd({ name: i18n.t('page.blog'), description: i18n.t('page.blogDescription'), path: '/blog' })]}
+  keywords={listKeywords}
+  language="zh-CN"
+  jsonLd={[
+    blogJsonLd({ name: i18n.t('page.blog'), description: i18n.t('page.blogDescription'), path: '/blog' }),
+    collectionPageJsonLd({
+      name: i18n.t('page.blog'),
+      description: i18n.t('page.blogDescription'),
+      path: '/blog',
+      items: data.posts.map((post) => ({ name: post.data.title, url: `/blog/${post.slug}` }))
+    }),
+    breadcrumbJsonLd([
+      { name: 'Xiaozhe', path: '/' },
+      { name: i18n.t('page.blog'), path: '/blog' }
+    ])
+  ]}
 />
 
 <section class="pb-12 pt-5 lg:pt-7" data-locale={$locale}>

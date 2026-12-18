@@ -28,9 +28,16 @@ function normalizeProjectItem(item: ContentItem) {
       description: data.description,
       status: 'done' as const,
       date: '',
+      updated: undefined,
       tags: data.tech,
       featured: data.featured,
-      slug: data.slug
+      slug: data.slug,
+      keywords: data.keywords,
+      seoTitle: data.seoTitle,
+      seoDescription: data.seoDescription,
+      kind: 'project' as const,
+      github: data.github,
+      demo: data.demo
     } satisfies LabFrontmatter
   };
 }
